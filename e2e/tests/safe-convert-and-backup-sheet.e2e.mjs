@@ -39,7 +39,7 @@ ok('"cancel" changes nothing', (await page.locator('[data-list]').count()) === 1
 await convertBtn().tap(); await dlg.waitFor();
 await dlg.locator('button:has-text("გადაკეთება")').tap(); await sleep(1100);
 let now = (await byTitle('წამალი'))[0];
-ok('after "convert" it is plain text, as before', now.items.length === 0 && now.body.includes('ნოემბერი'));
+ok('after "convert" it is plain text, as before', now.items.length === 0 && now.body.includes(['იანვარი','თებერვალი','მარტი','აპრილი','მაისი','ივნისი','ივლისი','აგვისტო','სექტემბერი','ოქტომბერი','ნოემბერი','დეკემბერი'][new Date().getMonth()]));
 ok('a message offers "undo"', (await page.locator('[role=status]').innerText()).includes('გადაკეთდა'));
 await page.screenshot({ path: `${OUT}/sc-2-converted.png` });
 await page.locator('[role=status] button:has-text("დაბრუნება")').last().tap(); await sleep(1100);
