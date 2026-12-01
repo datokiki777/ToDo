@@ -51,7 +51,7 @@ ok(`the calendar opens on this month: "${header}"`, header === `${MONTHS[today.g
 ok('42 day cells in six weeks', (await page.locator('[role=gridcell]').count()) === 42);
 const todayCell = page.locator('[role=gridcell][aria-selected=true]');
 ok('today is selected and the note is listed under it', (await page.locator('section ul li').allInnerTexts()).join().includes('დაარქივებული იყო'));
-ok('today\'s cell has a coloured dot', (await todayCell.locator('i').count()) === 1);
+ok('today\'s date has a ring in the note colour', (await todayCell.locator('[data-ring]').count()) === 1);
 await shot('2-calendar-today');
 
 // ---- another day via the date input, then navigate ----
@@ -70,6 +70,13 @@ ok(`two months on: ${TARGET_HEADER}`, (await page.locator('h1').innerText()).tri
 await page.locator('[role=gridcell]', { hasText: /^5/ }).first().tap(); await sleep(250);
 ok('tapping the 5th lists the note', (await page.locator('section ul li').allInnerTexts()).join().includes('დაარქივებული იყო'));
 await shot('3-december');
+// the empty-day line is short and the list of the other days sits below it
+await page.tap('button[aria-label="დღეს"]'); await sleep(250);
+ok('on a day without notes the list of all calendar notes shows below', (await page.locator('[data-testid=calendar-all]').innerText()).includes('დაარქივებული იყო'));
+await page.locator('[data-testid=calendar-all] button', { hasText: /\d/ }).first().tap(); await sleep(300);
+ok('tapping a day in that list opens that day in the calendar', (await page.locator('h1').innerText()).trim() === TARGET_HEADER);
+ok('and its notes are now the main list', (await page.locator('[role=gridcell][aria-selected=true]').count()) === 1);
+await shot('3b-all-list');
 
 // ---- a new note from the calendar gets that day ----
 await page.tap('button[aria-label="ახალი ნოტა ამ დღეს"]');
@@ -78,7 +85,7 @@ const chip2 = (await page.locator('button[aria-label="ნოტის თარ�
 ok('the new note already has the day chosen in the calendar', chip2 !== 'თარიღი');
 await page.tap('button[aria-label="უკან"]');
 await page.locator('section ul li', { hasText: 'კალენდრიდან' }).waitFor({ timeout: 4000 }).then(() => ok('and it appears under that day', true), () => ok('and it appears under that day', false));
-await page.locator('[role=gridcell][aria-selected=true] i').count().then((n) => ok('the day now has two dots', n === 2));
+await page.locator('[role=gridcell][aria-selected=true] [data-ring]').count().then((n) => ok('the day has one ring (both notes are the same colour)', n === 1));
 
 // ---- "today" button, and removing a date ----
 await page.tap('button[aria-label="დღეს"]'); await sleep(250);
@@ -93,7 +100,7 @@ await page.tap('button[aria-label="უკან"]');
 await page.reload(); await page.waitForSelector('ul li');
 await page.tap('nav a:has-text("კალენდარი")'); await sleep(200);
 await page.tap('button[aria-label="შემდეგი თვე"]'); await page.tap('button[aria-label="შემდეგი თვე"]'); await sleep(250);
-ok('after a reload the dated note is still on the 5th, two months on', (await page.locator('[role=gridcell]', { hasText: /^5/ }).first().locator('i').count()) === 1);
+ok('after a reload the dated note is still on the 5th, two months on', (await page.locator('[role=gridcell]', { hasText: /^5/ }).first().locator('[data-ring]').count()) === 1);
 
 // old links to the removed archive tab do not break
 await page.goto('http://127.0.0.1:4190/#/archive'); await page.waitForSelector('nav'); await sleep(300);

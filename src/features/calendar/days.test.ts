@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Note } from '@/features/notes/model';
-import { notesByDay } from './days';
+import { notesByDay, ringColors, sortedDays } from './days';
 
 const note = (p: Partial<Note>): Note => ({
   id: 'n',
@@ -47,5 +47,26 @@ describe('notesByDay', () => {
       note({ id: 'pin', date: '2026-10-30', updatedAt: 2, pinned: true }),
     ]);
     expect(days.get('2026-10-30')?.map((n) => n.id)).toEqual(['pin', 'new', 'old']);
+  });
+});
+
+describe('ringColors', () => {
+  it('lists each colour once, in order, capped', () => {
+    const list = [
+      note({ id: 'a', color: 'blue' }),
+      note({ id: 'b', color: 'blue' }),
+      note({ id: 'c', color: 'red' }),
+      note({ id: 'd', color: 'green' }),
+    ];
+    expect(ringColors(list)).toEqual(['blue', 'red', 'green']);
+    expect(ringColors(list, 2)).toEqual(['blue', 'red']);
+    expect(ringColors([])).toEqual([]);
+  });
+});
+
+describe('sortedDays', () => {
+  it('returns the days earliest first', () => {
+    const days = notesByDay([note({ id: 'a', date: '2026-11-26' }), note({ id: 'b', date: '2026-11-11' })]);
+    expect(sortedDays(days)).toEqual(['2026-11-11', '2026-11-26']);
   });
 });

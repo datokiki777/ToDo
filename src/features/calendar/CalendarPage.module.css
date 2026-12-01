@@ -51,30 +51,20 @@
   color: var(--accent-ink);
   outline-color: var(--accent-ink);
 }
-/* The dots sit on the lower edge and take no room, so the number is exactly in the middle of its cell. */
-.dots {
+/* A ring in the note colour around the date; it takes no room, so the number stays in the middle of its cell. */
+.num {
+  position: relative;
+}
+.ring {
   position: absolute;
-  right: 0;
-  bottom: 4px;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  height: 7px;
-}
-.dot {
-  width: 7px;
-  height: 7px;
+  inset: -4px;
   border-radius: 50%;
-  background: var(--note-accent);
+  pointer-events: none;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
 }
-.selected .dot {
-  box-shadow: 0 0 0 1.5px var(--accent-ink);
-}
-.more {
-  font-size: 0.6875rem;
-  line-height: 1;
+.selected .ring {
+  filter: drop-shadow(0 0 1px var(--accent-ink)) drop-shadow(0 0 1px var(--accent-ink));
 }
 .panel {
   padding: 8px 12px 160px;
@@ -121,4 +111,39 @@
   .cell:hover:not(.selected) {
     background: var(--accent-soft);
   }
+}
+
+.emptyLine {
+  margin: 0 4px 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.all {
+  margin-top: 18px;
+}
+.allTitle {
+  margin: 0 4px 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dayGroup {
+  margin-bottom: 14px;
+}
+.dayLink {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 4px 6px;
+  padding: 4px 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.dayYear {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }

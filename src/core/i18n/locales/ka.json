@@ -307,6 +307,8 @@
     "notesCount_one": "{{count}} ნოტა",
     "notesCount_other": "{{count}} ნოტა",
     "empty": "ამ დღეს ნოტები არ არის",
+    "allTitle": "ყველა კალენდარული ნოტა",
+    "otherTitle": "სხვა დღეების ნოტები",
     "emptyHint": "დააჭირე + და ნოტა ამ თარიღით შეიქმნება.",
     "newNote": "ახალი ნოტა ამ დღეს",
     "cell": "{{day}} {{month}}, ნოტები: {{count}}"

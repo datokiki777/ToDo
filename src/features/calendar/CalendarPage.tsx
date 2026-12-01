@@ -1,21 +1,27 @@
-import { CalendarCheck, CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { CalendarCheck, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { dateKey, monthGrid } from '@/core/dates';
 import { useSettings } from '@/core/settings/store';
-import { EmptyState } from '@/core/ui/EmptyState';
 import { IconButton } from '@/core/ui/IconButton';
 import { PageHeader } from '@/core/ui/PageHeader';
 import { useGroups } from '@/features/groups/hooks';
 import { NoteCard } from '@/features/notes/components/NoteCard';
 import { useNotes } from '@/features/notes/hooks';
 import { notesRepository } from '@/features/notes/repository';
-import { notesByDay } from './days';
+import { notesByDay, ringColors, sortedDays } from './days';
 import { useCalendar } from './store';
 import styles from './CalendarPage.module.css';
 
-const MAX_DOTS = 3;
+
+/** A ring in the note colour; with several colours the ring is split into equal arcs. */
+function ringGradient(colors: string[]): string {
+  if (colors.length === 1) return `var(--${colors[0]}-accent)`;
+  const step = 100 / colors.length;
+  const stops = colors.map((c, i) => `var(--${c}-accent) ${i * step}% ${(i + 1) * step}%`);
+  return `conic-gradient(${stops.join(', ')})`;
+}
 
 export function CalendarPage() {
   const { t } = useTranslation();
@@ -33,9 +39,13 @@ export function CalendarPage() {
   const groupById = useMemo(() => new Map((groups ?? []).map((g) => [g.id, g])), [groups]);
   const today = dateKey(Date.now());
   const list = days.get(selected) ?? [];
+  const otherDays = useMemo(() => sortedDays(days).filter((d) => d !== selected), [days, selected]);
 
-  const [, selMonth, selDay] = selected.split('-').map(Number) as [number, number, number];
-  const selectedLabel = t('calendar.dayTitle', { day: selDay, month: months[selMonth - 1] });
+  const dayLabel = (key: string) => {
+    const [, m, d] = key.split('-').map(Number) as [number, number, number];
+    return t('calendar.dayTitle', { day: d, month: months[m - 1] });
+  };
+  const selectedLabel = dayLabel(selected);
 
   const create = async () => {
     const note = await notesRepository.create({ kind: 'text', date: selected });
@@ -86,12 +96,11 @@ export function CalendarPage() {
               ].join(' ')}
               onClick={() => select(cell.key)}
             >
-              <span className={styles.num}>{cell.day}</span>
-              <span className={styles.dots} aria-hidden="true">
-                {notes.slice(0, MAX_DOTS).map((n) => (
-                  <i key={n.id} className={styles.dot} data-color={n.color} />
-                ))}
-                {notes.length > MAX_DOTS && <b className={styles.more}>+</b>}
+              <span className={styles.num}>
+                {notes.length > 0 && (
+                  <i className={styles.ring} data-ring="" style={{ background: ringGradient(ringColors(notes)) }} aria-hidden="true" />
+                )}
+                {cell.day}
               </span>
             </button>
           );
@@ -105,7 +114,7 @@ export function CalendarPage() {
         </h2>
 
         {list.length === 0 ? (
-          <EmptyState icon={<CalendarDays size={28} />} title={t('calendar.empty')} hint={t('calendar.emptyHint')} />
+          <p className={styles.emptyLine}>{t('calendar.empty')}</p>
         ) : (
           <ul className={viewMode === 'grid' ? styles.cards : styles.list}>
             {list.map((note) => (
@@ -118,6 +127,31 @@ export function CalendarPage() {
               </li>
             ))}
           </ul>
+        )}
+
+        {otherDays.length > 0 && (
+          <div className={styles.all} data-testid="calendar-all">
+            <h2 className={styles.allTitle}>{list.length === 0 ? t('calendar.allTitle') : t('calendar.otherTitle')}</h2>
+            {otherDays.map((key) => (
+              <div key={key} className={styles.dayGroup}>
+                <button type="button" className={styles.dayLink} onClick={() => select(key)}>
+                  {dayLabel(key)}
+                  <span className={styles.dayYear}>{key.slice(0, 4)}</span>
+                </button>
+                <ul className={viewMode === 'grid' ? styles.cards : styles.list}>
+                  {(days.get(key) ?? []).map((note) => (
+                    <li key={note.id}>
+                      <NoteCard
+                        note={note}
+                        view={viewMode}
+                        group={note.groupId ? groupById.get(note.groupId) : undefined}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         )}
       </section>
 

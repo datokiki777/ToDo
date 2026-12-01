@@ -307,6 +307,8 @@
     "notesCount_one": "{{count}} note",
     "notesCount_other": "{{count}} notes",
     "empty": "No notes on this day",
+    "allTitle": "All calendar notes",
+    "otherTitle": "Notes on other days",
     "emptyHint": "Tap + and the new note gets this date.",
     "newNote": "New note for this day",
     "cell": "{{month}} {{day}}, notes: {{count}}"
