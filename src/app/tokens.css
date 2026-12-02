@@ -75,3 +75,33 @@
 [data-color='blue'] { --note-bg: var(--blue-bg); --note-accent: var(--blue-accent); }
 [data-color='purple'] { --note-bg: var(--purple-bg); --note-accent: var(--purple-accent); }
 [data-color='gray'] { --note-bg: var(--gray-bg); --note-accent: var(--gray-accent); }
+
+/* Extra palettes. They change the surface and text colours only; accent, danger and note colours stay. */
+:root[data-theme='light'][data-palette='sand'] {
+  --bg: #ece2d0;
+  --surface: #f6efe2;
+  --ink: #2b2118;
+  --muted: #5d4f40;
+  --line: #b9a98c;
+}
+:root[data-theme='light'][data-palette='sage'] {
+  --bg: #cfdacf;
+  --surface: #edf2ec;
+  --ink: #152a1d;
+  --muted: #3f5a48;
+  --line: #94ab94;
+}
+:root[data-theme='dark'][data-palette='graphite'] {
+  --bg: #121417;
+  --surface: #1b1e23;
+  --ink: #eef0f3;
+  --muted: #a3aab4;
+  --line: #3a4048;
+}
+:root[data-theme='dark'][data-palette='charcoal'] {
+  --bg: #1a1714;
+  --surface: #2a231d;
+  --ink: #f5efe8;
+  --muted: #b3a79a;
+  --line: #4a4036;
+}

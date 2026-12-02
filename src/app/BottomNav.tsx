@@ -1,8 +1,9 @@
-import { CalendarDays, Settings, StickyNote, Trash2 } from 'lucide-react';
-import type { MouseEvent } from 'react';
+import { CalendarDays, Settings, StickyNote, SunMoon, Trash2 } from 'lucide-react';
+import { useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import styles from './BottomNav.module.css';
+import { ThemeSheet } from './ThemeSheet';
 import { tabAction } from './tabNav';
 
 const ITEMS = [
@@ -20,6 +21,7 @@ export function BottomNav() {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
+  const [themeOpen, setThemeOpen] = useState(false);
   const state = (location.state ?? null) as TabState | null;
   const fromNotes = state?.fromNotes === true;
 
@@ -37,26 +39,35 @@ export function BottomNav() {
       case 'open':
         navigate(action.to, {
           replace: action.replace,
-          state: { fromNotes: action.replace ? fromNotes : true } satisfies TabState,
+          state: {
+            fromNotes: action.replace ? fromNotes : true,
+          } satisfies TabState,
         });
         break;
     }
   };
 
   return (
-    <nav className={styles.nav}>
-      {ITEMS.map(({ to, key, icon: Icon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          onClick={(event) => onTap(event, to)}
-          className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}
-        >
-          <Icon size={22} aria-hidden="true" />
-          <span className={styles.label}>{t(key)}</span>
-        </NavLink>
-      ))}
-    </nav>
+    <>
+      <nav className={styles.nav}>
+        {ITEMS.map(({ to, key, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            onClick={(event) => onTap(event, to)}
+            className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}
+          >
+            <Icon size={22} aria-hidden="true" />
+            <span className={styles.label}>{t(key)}</span>
+          </NavLink>
+        ))}
+        <button type="button" className={styles.link} onClick={() => setThemeOpen(true)}>
+          <SunMoon size={22} aria-hidden="true" />
+          <span className={styles.label}>{t('nav.theme')}</span>
+        </button>
+      </nav>
+      <ThemeSheet open={themeOpen} onClose={() => setThemeOpen(false)} />
+    </>
   );
 }

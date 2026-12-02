@@ -3,7 +3,8 @@
     "notes": "Notes",
     "trash": "Trash",
     "settings": "Settings",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "theme": "Theme"
   },
   "common": {
     "cancel": "Cancel",
@@ -103,6 +104,21 @@
     "convertTicked": "Ticks: {{count}}.",
     "convertDays": "Days of the daily list: {{count}}.",
     "convertConfirm": "Convert"
+  },
+  "theme": {
+    "title": "Theme",
+    "auto": "Auto",
+    "day": "Day",
+    "night": "Night",
+    "hint": "Auto follows your phone: the day and night colors switch with it.",
+    "palettes": {
+      "mist": "Mist",
+      "sand": "Sand",
+      "sage": "Sage",
+      "slate": "Slate",
+      "graphite": "Graphite",
+      "charcoal": "Warm charcoal"
+    }
   },
   "settings": {
     "title": "Settings",
